@@ -11,3 +11,5 @@ __pycache__/
 
 # Secrets (never commit)
 .env
+# Login password (never commit)
+.streamlit/secrets.toml
