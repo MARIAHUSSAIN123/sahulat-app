@@ -1,0 +1,5 @@
+{
+  "model": "logistic_regression",
+  "threshold": 0.9972686241324108,
+  "selection": "max F1 on training OOF"
+}
