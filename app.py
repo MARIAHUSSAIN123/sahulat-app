@@ -29,20 +29,20 @@ ORBIT = ('<div class="orbit{cls}"><div class="ring r1"></div><div class="ring r2
 
 
 def show_welcome():
-    """Login ke baad welcome screen, phir dashboard."""
+    """Welcome screen shown after login, then the dashboard."""
     st.markdown(
         '<div class="welcome"><span class="live"><i></i>Access granted</span>'
         '<h1 class="grad type">Welcome to Sahulat FraudGuard</h1>'
         '<div class="sub">Payment Risk Monitor</div>'
-        '<p>Aap ka dashboard tayyar hai. Neeche se features dekhein aur aage barhein.</p>'
+        '<p>Your dashboard is ready. Explore the features below and continue.</p>'
         '<div class="boot"><div>Authenticated</div><div>Secure session started</div><div>Dashboard ready</div></div></div>',
         unsafe_allow_html=True,
     )
     features = [
-        ("🔍", "Single payment", "Ek payment enter karke risk score aur flag dekhein"),
-        ("📂", "CSV batch", "Multiple payments ek saath score karein"),
-        ("🗂️", "History", "Har prediction SQLite mein save hoti hai"),
-        ("📜", "Logs", "App ke events aur errors ek jagah"),
+        ("🔍", "Single payment", "Enter one payment and see its risk score and flag"),
+        ("📂", "CSV batch", "Score multiple payments at once"),
+        ("🗂️", "History", "Every prediction is saved in SQLite"),
+        ("📜", "Logs", "App events and errors in one place"),
     ]
     cards = "".join(
         f'<div class="feat"><div class="fi">{icon}</div><b>{title}</b><span>{desc}</span></div>'
@@ -51,14 +51,14 @@ def show_welcome():
     st.markdown(f'<div class="feats">{cards}</div>', unsafe_allow_html=True)
     _, mid, _ = st.columns([1, 1, 1])
     with mid:
-        if st.button("Dashboard kholein", use_container_width=True):
+        if st.button("Open dashboard", use_container_width=True):
             st.session_state["welcomed"] = True
             log.info("Dashboard opened")
             st.rerun()
 
 
 def check_password():
-    """Login aur welcome ke baad hi dashboard dikhta hai."""
+    """The dashboard is shown only after login and the welcome screen."""
     if st.session_state.get("authenticated"):
         if st.session_state.get("welcomed"):
             return True
@@ -66,7 +66,7 @@ def check_password():
         return False
 
     if "APP_PASSWORD" not in st.secrets:
-        st.error("APP_PASSWORD .streamlit/secrets.toml mein set nahi hai.")
+        st.error("APP_PASSWORD is not set in .streamlit/secrets.toml.")
         return False
 
     with st.container(key="login"):
@@ -74,7 +74,7 @@ def check_password():
             ORBIT.format(cls=" sm")
             + '<div class="lg-head"><span class="live"><i></i>Secure access</span>'
               '<h2 class="grad">Sahulat FraudGuard AI</h2><div class="sub">Payment Risk Monitor</div>'
-              '<p>Login karein taake dashboard khul sake.</p></div>',
+              '<p>Please log in to open the dashboard.</p></div>',
             unsafe_allow_html=True,
         )
         with st.form("login_form"):
@@ -87,7 +87,7 @@ def check_password():
                 st.rerun()
             else:
                 log.warning("Login failed")
-                st.error("Galat password.")
+                st.error("Incorrect password.")
     return False
 
 
@@ -334,7 +334,7 @@ st.markdown(f'<div class="bg"><div class="au au1"></div><div class="au au2"></di
             unsafe_allow_html=True)
 
 # ====================================================================== LOGIN GATE
-# Login -> welcome screen -> dashboard. Baqi app tabhi chalegi jab ye True ho.
+# Login -> welcome screen -> dashboard. The rest of the app runs only when this returns True.
 if not check_password():
     st.stop()
 
