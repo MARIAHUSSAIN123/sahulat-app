@@ -10,6 +10,7 @@ import streamlit as st
 from src.auth_ui import check_login
 from src.chat_widget import render_chat_widget
 from src.database import init_db, save_prediction, fetch_history
+from src.explain import explain_one
 from src.logger import get_logger, LOG_PATH
 from src.predict import (
     ALLOWED_METHODS, MODEL_VERSION, load_model,
@@ -371,6 +372,17 @@ with tab_single:
                 except Exception:
                     st.error("Could not save the prediction. Please check the logs.")
                 log.info("Single prediction completed label=%s", label)
+
+                exp = explain_one(model, amount, method)
+                with st.expander("Why this score?"):
+                    st.caption(
+                        "Positive value pushes the score towards FLAGGED, negative value pushes it towards NOT FLAGGED. "
+                        "These are log-odds contributions, not exact probabilities."
+                    )
+                    df_exp = pd.DataFrame(exp["contributions"])
+                    if not df_exp.empty:
+                        st.bar_chart(df_exp.set_index("feature")[["contribution"]], horizontal=True)
+                    st.caption(f"Intercept (base value): {exp['intercept']:.4f}  |  Final log-odds: {exp['logit']:.4f}")
 
 # ====================================================================== CSV upload
 with tab_csv:
